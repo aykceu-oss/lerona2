@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فندق ليرونا</title>
+<meta name="description" content="فندق ليرونا - مكان هادئ ومريح للاستجمام والاسترخاء في جدة. حجز غرف، خدمات سبا، مسبح، ومطعم.">
+<link rel="icon" href="data:;base64,iVBORw0KGgo=">
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif;}
+html, body {height:100%;}
+body {
+    background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
+    background-attachment: fixed;
+    color: #333;
+    direction: rtl;
+}
+a {text-decoration:none; color: inherit;}
+header, section {
+    background: rgba(0, 0, 0, 0.35);
+    margin: 20px auto;
+    border-radius:10px;
+    max-width:1200px;
+    padding:20px;
+}
+header {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:50px 20px;
+    color:#fff;
+    text-shadow:1px 1px 4px rgba(0,0,0,0.6);
+}
+header h1 {font-size:3rem; margin-bottom:20px;}
+header p {font-size:1.25rem; max-width:700px;}
+.btn-book {
+    margin-top:30px;
+    padding:15px 30px;
+    background:#ff7f50;
+    border:none;
+    border-radius:5px;
+    color:white;
+    font-size:1.1rem;
+    cursor:pointer;
+    transition:0.3s;
+}
+.btn-book:hover {background:#ff6347;}
+/* Modal / Booking form */
+#bookingForm {
+    display:none;
+    position:fixed;
+    top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+#bookingForm[aria-hidden="true"] {display:none;}
+#bookingForm[aria-hidden="false"] {display:flex;}
+#bookingForm form {
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    width:90%;
+    max-width:520px;
+    display:flex;
+    flex-direction:column;
+    outline: none;
+    text-align: right;
+}
+#bookingForm label {margin-top:10px;}
+#bookingForm input {padding:10px; margin-top:5px; border-radius:5px; border:1px solid #ccc;}
+#bookingForm input:focus {border-color:#ff7f50; box-shadow:0 0 0 3px rgba(255,127,80,0.12);}
+#bookingForm button {
+    margin-top:20px; padding:12px;
+    background:#ff7f50; border:none; color:white;
+    font-size:1rem; border-radius:5px; cursor:pointer;
+}
+#bookingForm .cancel {
+    background:#ccc; color:#333;
+    margin-top:10px;
+}
+.visually-hidden {position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px, 1px, 1px, 1px); white-space:nowrap;}
+/* الغرف */
+section.rooms {padding:50px 20px;}
+section.rooms h2 {text-align:center; margin-bottom:40px; font-size:2.2rem; color:#fff;}
+.room-container {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap:20px;
+}
+.room-card {
+    background: rgba(255,255,255,0.85);
+    border-radius:10px; overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2); transition:0.25s;
+    color:#000;
+}
+.room-card:hover {transform:scale(1.02);}
+.room-card img {width:100%; height:200px; object-fit:cover;}
+.room-card .room-info {padding:15px;}
+.room-card h3 {margin-bottom:10px;}
+.room-card p {font-size:0.95rem;}
+/* الخدمات */
+section.services {padding:50px 20px;}
+section.services h2 {text-align:center; margin-bottom:40px; font-size:2.2rem; color:#fff;}
+.service-container {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+    gap:20px;
+    justify-items:center;
+}
+.service-box {
+    background: rgba(255,255,255,0.9);
+    padding:18px; border-radius:10px;
+    text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    width:100%; max-width:220px;
+    font-weight:bold;
+}
+/* معلومات الاتصال */
+section.contact {padding:50px 20px;}
+section.contact h2 {text-align:center; margin-bottom:40px; font-size:2.2rem; color:#fff;}
+.contact-info {text-align:center; font-size:1.05rem; line-height:2; color:#fff;}
+#thankMessage {
+    display:none; 
+    text-align:center; 
+    padding:20px; 
+    margin-top:20px; 
+    border-radius:10px; 
+    background:linear-gradient(90deg, #ffecd2, #fcb69f); 
+    color:#333; 
+    font-size:1.05rem; 
+    font-weight:bold;
+}
+@media (max-width:600px){
+    header h1 {font-size:2rem;}
+    header p {font-size:1rem;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>فندق ليرونا</h1>
+  <p>مكان هادئ ومريح للاستجمام والاسترخاء في جدة، مع أجواء البحر الساحرة، موسيقى هادئة، وراحة لا مثيل لها.</p>
+  <button class="btn-book" id="openBtn">احجز الآن</button>
+</header>
+
+<!-- Booking modal -->
+<div id="bookingForm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="bookingTitle">
+  <form id="bookingModal" onsubmit="submitBooking(event)" novalidate>
+    <h2 id="bookingTitle" style="text-align:center; color:#ff7f50;">نموذج الحجز</h2>
+
+    <label for="guestName">الاسم الكامل</label>
+    <input type="text" id="guestName" name="guestName" placeholder="ادخل اسمك" required>
+
+    <label for="guestEmail">البريد الإلكتروني</label>
+    <input type="email" id="guestEmail" name="guestEmail" placeholder="example@email.com" required>
+
+    <label for="checkIn">تاريخ الدخول</label>
+    <input type="date" id="checkIn" name="checkIn" required>
+
+    <label for="checkOut">تاريخ الخروج</label>
+    <input type="date" id="checkOut" name="checkOut" required>
+
+    <button type="submit" aria-label="تأكيد الحجز">تأكيد الحجز</button>
+    <button type="button" class="cancel" id="cancelBtn">إلغاء</button>
+
+    <div id="thankMessage" role="status" aria-live="polite">شكرًا لك على حجزك! 🎉<br>نتطلع لاستقبالك قريبًا في فندق ليرونا 🌊</div>
+  </form>
+</div>
+
+<section class="rooms" aria-labelledby="roomsTitle">
+  <h2 id="roomsTitle">غرفنا</h2>
+  <div class="room-container">
+
+    <article class="room-card" aria-label="غرفة فردية">
+      <img src="https://tse2.mm.bing.net/th/id/OIP.BqhRxjRUlM9kMBQQDYyMTgHaE9?cb=12&pid=Api" alt="غرفة فردية" loading="lazy">
+      <div class="room-info">
+        <h3>غرفة فردية</h3>
+        <p>غرفة مريحة بسرير واحد، مثالية لإقامة شخص واحد مع جميع وسائل الراحة الأساسية.</p>
+      </div>
+    </article>
+
+    <article class="room-card" aria-label="غرفة مزدوجة">
+      <img src="https://tse2.mm.bing.net/th/id/OIP.LxRfUU4psnFfOFI_9gtm5AHaEd?cb=12&pid=Api" alt="غرفة مزدوجة" loading="lazy">
+      <div class="room-info">
+        <h3>غرفة مزدوجة</h3>
+        <p>غرفة لشخصين مع سرير مزدوج وتجهيزات حديثة لإقامة مريحة وجميلة.</p>
+      </div>
+    </article>
+
+    <article class="room-card" aria-label="جناح فاخر">
+      <img src="https://tse2.mm.bing.net/th/id/OIP.rCEghwpymGtftJA6lhQrZgHaEK?cb=12&pid=Api" alt="جناح فاخر" loading="lazy">
+      <div class="room-info">
+        <h3>جناح فاخر</h3>
+        <p>جناح واسع مع منطقة جلوس أنيقة وتجهيزات راقية لإقامة فاخرة ومميزة.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="services" aria-labelledby="servicesTitle">
+  <h2 id="servicesTitle">خدماتنا</h2>
+  <div class="service-container" role="list">
+    <div class="service-box" role="listitem">إنترنت مجاني</div>
+    <div class="service-box" role="listitem">جيم</div>
+    <div class="service-box" role="listitem">سبا</div>
+    <div class="service-box" role="listitem">ورش فخار ورسم</div>
+    <div class="service-box" role="listitem">باركينق</div>
+    <div class="service-box" role="listitem">مسبح</div>
+    <div class="service-box" role="listitem">مطعم ومقهى داخلي</div>
+    <div class="service-box" role="listitem">خدمة الغرف</div>
+    <div class="service-box" role="listitem">غرفة صامته</div>
+  </div>
+</section>
+
+<section class="contact" aria-labelledby="contactTitle">
+  <h2 id="contactTitle">تواصل معنا</h2>
+  <div class="contact-info">
+    العنوان: شارع البحر، جدة، السعودية<br>
+    البريد الإلكتروني: <a href="mailto:info@leronahotel.com">info@leronahotel.com</a><br>
+    الهاتف: <a href="tel:+966123456789">+966 123 456 789</a><br>
+    الفاكس: +966 123 456 788
+  </div>
+</section>
+
+<script>
+/* Modal behavior with basic accessibility and date validation */
+(function(){
+  const openBtn = document.getElementById('openBtn');
+  const bookingForm = document.getElementById('bookingForm');
+  const bookingModal = document.getElementById('bookingModal');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const thankMessage = document.getElementById('thankMessage');
+
+  const firstFocusableSelector = 'input, button, [href], select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  function setModalOpen(open) {
+    bookingForm.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      // Save previously focused element
+      bookingForm._previousActive = document.activeElement;
+      // show and focus first input
+      const first = bookingForm.querySelector('input, button');
+      first && first.focus();
+      document.body.style.overflow = 'hidden';
+    } else {
+      // restore focus
+      if (bookingForm._previousActive) bookingForm._previousActive.focus();
+      document.body.style.overflow = '';
+      thankMessage.style.display = 'none';
+      // hide form values if you want or keep them
+    }
+  }
+
+  openBtn.addEventListener('click', () => {
+    setModalOpen(true);
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    setModalOpen(false);
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bookingForm.getAttribute('aria-hidden') === 'false') {
+      setModalOpen(false);
+    }
+    // trap focus when modal open
+    if (bookingForm.getAttribute('aria-hidden') === 'false' && e.key === 'Tab') {
+      const focusable = Array.from(bookingForm.querySelectorAll(firstFocusableSelector)).filter(el => !el.disabled && el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Simple date validation and submit behavior
+  window.submitBooking = function(e) {
+    e.preventDefault();
+    const name = document.getElementById('guestName').value.trim();
+    const email = document.getElementById('guestEmail').value.trim();
+    const checkIn = document.getElementById('checkIn').value;
+    const checkOut = document.getElementById('checkOut').value;
+
+    if (!name || !email || !checkIn || !checkOut) {
+      alert('يرجى ملء جميع الحقول المطلوبة.');
+      return;
+    }
+
+    // Validate dates (checkOut must be after checkIn)
+    const inDate = new Date(checkIn);
+    const outDate = new Date(checkOut);
+    if (isNaN(inDate.getTime()) || isNaN(outDate.getTime()) || outDate <= inDate) {
+      alert('يرجى اختيار تاريخ خروج بعد تاريخ الدخول.');
+      return;
+    }
+
+    // Show thank you message and clear some fields
+    thankMessage.style.display = 'block';
+    // Clear inputs for privacy / demo
+    bookingModal.reset();
+
+    // In a real app, here you'd send the booking to the server via fetch/XHR.
+    // Example:
+    // fetch('/api/bookings', { method:'POST', body: JSON.stringify({name,email,checkIn,checkOut}) })
+    //   .then(...)
+    // After a short delay, close modal (optional)
+    setTimeout(() => {
+      // keep modal open so user sees message; close after a few seconds
+      setModalOpen(false);
+    }, 2500);
+  };
+})();
+</script>
+
+</body>
+</html>
